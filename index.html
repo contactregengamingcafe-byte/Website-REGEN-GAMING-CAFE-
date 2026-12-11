@@ -72,23 +72,26 @@ nav button.on{color:var(--ac2);font-weight:700}
 <div id="modal" onclick="if(event.target===this)closeM()"><div id="box"></div></div>
 <script>window.fbp=new Promise(function(r){window.fbRes=r})</script>
 <script type="module">
-// ===== FIREBASE SETUP: replace the 3 YOUR_... values (Firebase console > Project settings > Your apps) =====
+// Firebase Realtime Database sync for REGEN Gaming Cafe
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
   authDomain: "regen-gaming-cafe.firebaseapp.com",
   projectId: "regen-gaming-cafe",
   storageBucket: "regen-gaming-cafe.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  messagingSenderId: "603657073957",
+  databaseURL: "https://regen-gaming-cafe-default-rtdb.firebaseio.com"
 };
 try {
-  if (firebaseConfig.apiKey.indexOf("YOUR_") === 0) throw new Error("Firebase config not filled in yet");
-  const fdb = getFirestore(initializeApp(firebaseConfig));
+  const rdb = getDatabase(initializeApp(firebaseConfig));
+  const fix = (c, d) => { if (c === "stations") { if (d.s === undefined) d.s = null; if (d.s && !d.s.items) d.s.items = []; } return d; };
   window.fbRes({
-    collection: c => ({ onSnapshot: (next, err) => onSnapshot(collection(fdb, c), next, err) }),
-    doc: p => ({ set: o => setDoc(doc(fdb, p), o), delete: () => deleteDoc(doc(fdb, p)) })
+    collection: c => ({ onSnapshot: (next, err) => onValue(ref(rdb, c), snap => {
+      const v = snap.val() || {};
+      const docs = Object.keys(v).map(id => ({ id, data: () => fix(c, Object.assign({}, v[id])) }));
+      next({ docs, empty: docs.length === 0, metadata: { fromCache: false } });
+    }, err) }),
+    doc: p => ({ set: o => set(ref(rdb, p), o), delete: () => remove(ref(rdb, p)) })
   });
 } catch (e) { console.warn(e); window.fbRes(null); }
 </script>
@@ -108,18 +111,24 @@ const m=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 const dk=t=>new Date(t).toDateString(),td=()=>dk(Date.now());
 const sum=(a,f)=>a.reduce((t,h)=>t+f(h),0);
 const get=id=>S.st.find(x=>x.id===id);
-const elap=x=>Date.now()-x.s.start,rem=x=>x.s.plan*6e4-elap(x);
+const elap=x=>{const e=Date.now()-x.s.start;return x.s.plan?Math.min(e,x.s.plan*6e4):e},rem=x=>x.s.plan*6e4-elap(x);
 const game=x=>{const mn=elap(x)/6e4;return Math.round(x.rate*x.s.players*(x.s.plan?Math.max(x.s.plan,mn):mn)/60)};
 const snack=x=>x.s.items.reduce((a,i)=>a+i.p*i.q,0);
 const fT=ms=>{const t=Math.floor(Math.abs(ms)/1000),h=Math.floor(t/3600),mi=String(Math.floor(t%3600/60)).padStart(2,'0'),s=String(t%60).padStart(2,'0');return h?`${h}:${mi}:${s}`:`${mi}:${s}`};
-const tm=x=>x.s.plan?(rem(x)>=0?fT(rem(x)):'+'+fT(rem(x))):fT(elap(x));
-const lb=x=>x.s.plan?(rem(x)>=0?'REMAINING':'OVERTIME'):'ELAPSED';
+const tm=x=>x.s.plan?fT(rem(x)):fT(elap(x));
+const lb=x=>x.s.plan?(rem(x)>0?'REMAINING':'TIME UP ⏹'):'ELAPSED';
 const hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 function setTab(t){tab=t;render()}
 function openM(h){$('box').innerHTML=h;$('modal').classList.add('show')}
 function closeM(){cur=null;$('modal').classList.remove('show');if(pendR){pendR=false;render()}}
-function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',5000)}
-function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();a.close()},700)}catch(e){}}
+let LA={},AC=null,AO=null,TT=null;function toast(t,ms){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(TT);TT=setTimeout(()=>e.style.display='none',ms||5000)}
+function unlockAudio(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+['click','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
+function stopAlarm(){try{AO&&AO.stop()}catch(e){}AO=null}
+function beep(){unlockAudio();try{navigator.vibrate&&navigator.vibrate([500,200,500,200,500,200,500])}catch(e){}if(!AC)return;stopAlarm();
+ const g=AC.createGain();g.gain.value=1;g.connect(AC.destination);const o=AC.createOscillator();o.type='square';o.connect(g);const t0=AC.currentTime;
+ for(let i=0;i<20;i++)o.frequency.setValueAtTime(i%2?700:1100,t0+i*.4);o.start(t0);o.stop(t0+8);AO=o}
+$('toast').onclick=()=>{stopAlarm();$('toast').style.display='none'};
 function render(){
  if(!ROLE){lockView();return}
  $('lk').style.display='block';
@@ -130,7 +139,7 @@ function render(){
 function card(x){
  if(!x.s)return`<div class="card" onclick="startM('${x.id}')"><div class="row"><b>${esc(x.name)}</b><span class="badge">FREE</span></div><div class="mut">${esc(x.type)} · ${m(x.rate)}/person/hr</div><div class="mut" style="margin-top:22px">Tap to start session</div></div>`;
  const s=x.s;
- return`<div class="card live${s.plan&&rem(x)<0?' over':''}" id="k_${x.id}" onclick="runM('${x.id}')"><div class="row"><b>${esc(x.name)}</b><span class="badge">LIVE</span></div><div class="mut">${esc(x.type)}</div><div style="margin-top:6px"><b>${esc(s.player)}</b> <span class="mut">${s.players}P</span></div><div class="timer" id="t_${x.id}">${tm(x)}</div><div class="mut" id="l_${x.id}">${lb(x)}</div><div class="cost" id="b_${x.id}">${m(game(x)+snack(x))}</div></div>`}
+ return`<div class="card live${s.plan&&rem(x)<=0?' over':''}" id="k_${x.id}" onclick="runM('${x.id}')"><div class="row"><b>${esc(x.name)}</b><span class="badge">LIVE</span></div><div class="mut">${esc(x.type)}</div><div style="margin-top:6px"><b>${esc(s.player)}</b> <span class="mut">${s.players}P</span></div><div class="timer" id="t_${x.id}">${tm(x)}</div><div class="mut" id="l_${x.id}">${lb(x)}</div><div class="cost" id="b_${x.id}">${m(game(x)+snack(x))}</div></div>`}
 function viewHome(){
  const hs=S.hist.filter(h=>dk(h.t)===td()),pd=S.hist.filter(h=>h.paid&&dk(h.paidT||h.t)===td()),act=S.st.filter(x=>x.s).length;
  const cash=sum(pd.filter(h=>h.pay==='cash'),h=>h.total),onl=sum(pd.filter(h=>h.pay==='online'),h=>h.total),out=S.hist.filter(h=>!h.paid);
@@ -138,8 +147,8 @@ function viewHome(){
  $('app').innerHTML=`<div class="stats">`+T4.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')+`</div>`+(out.length?`<div class="banner" onclick="setTab('hist')"><span>⏳ OUTSTANDING (PAY LATER)<br><b>${m(sum(out,h=>h.total))} · ${out.length} tab${out.length>1?'s':''}</b></span><span>›</span></div>`:'')+`<h3 style="margin-top:4px">Stations · ${S.st.length-act} free</h3><div class="grid">${S.st.map(card).join('')}</div>`}
 function tick(){
  S.st.forEach(x=>{if(!x.s)return;const s=x.s;
-  if(s.plan&&rem(x)<0&&!s.al){s.al=1;save();beep();toast('⏰ '+x.name+' time is up — '+s.player);if(tab==='home'&&!cur)render()}
-  const t=$('t_'+x.id);if(!t)return;t.textContent=tm(x);$('l_'+x.id).textContent=lb(x);$('b_'+x.id).textContent=m(game(x)+snack(x));$('k_'+x.id).classList.toggle('over',!!s.plan&&rem(x)<0)});
+  if(s.plan&&rem(x)<=0){const n=Date.now();if(!s.al){s.al=1;save();LA[x.id]=n;beep();toast('⏰ '+x.name+' TIME UP — '+s.player+' (tap to silence)',20000);if(tab==='home'&&!cur)render()}else if(n-(LA[x.id]||0)>30000){LA[x.id]=n;beep()}}
+  const t=$('t_'+x.id);if(!t)return;t.textContent=tm(x);$('l_'+x.id).textContent=lb(x);$('b_'+x.id).textContent=m(game(x)+snack(x));$('k_'+x.id).classList.toggle('over',!!s.plan&&rem(x)<=0)});
  if(cur)liveM()}
 setInterval(tick,1000);
 const DUR=[[30,'30 min'],[60,'1 hour'],[90,'1.5 hours'],[120,'2 hours'],[-1,'Custom'],[0,'Open']];
@@ -159,7 +168,7 @@ function runM(id){const x=get(id),s=x.s;cur=id;
  +`<h3>Snacks &amp; drinks tab</h3>`+(s.items.length?s.items.map(i=>`<div class="li"><span>${esc(i.n)} ×${i.q}</span><b>${m(i.p*i.q)}</b></div>`).join(''):'<div class="mut">Nothing added yet</div>')
  +`<button class="warnb big" onclick="itemsM('${id}')">🍟 Add Snack / Drink</button><button class="ok big" onclick="endM('${id}')">✔ End Session</button><div class="btns"><button class="d" onclick="cancelM('${id}')">✕ Cancel (no charge)</button><button onclick="closeM()">Close</button></div>`);liveM()}
 function liveM(){const x=get(cur);if(!x||!x.s||!$('mt'))return;$('ml').textContent=lb(x);$('mt').textContent=tm(x);$('mb').textContent=m(game(x)+snack(x));$('mg').textContent=`Game ${m(game(x))} · Snacks ${m(snack(x))}`}
-function ext(id,n){if(!(n>0))return;const s=get(id).s;s.plan+=n;s.al=0;save();runM(id)}
+function ext(id,n){if(!(n>0))return;const s=get(id).s,e=Date.now()-s.start;if(s.plan&&e>s.plan*6e4)s.start+=e-s.plan*6e4;s.plan+=n;s.al=0;delete LA[id];stopAlarm();save();runM(id)}
 function itemsM(id){const s=get(id).s;cur=null;
  openM(`<h2>Add to tab</h2>`+(S.menu.length?S.menu.map((it,i)=>{const q=(s.items.find(a=>a.n===it.n)||{}).q||0;return`<div class="li"><span>${esc(it.n)} <span class="mut">${m(it.p)}${it.s!=null?' · '+it.s+' left':''}</span></span><span><button class="s" onclick="chg('${id}',${i},-1)">−</button> <b>${q}</b> <button class="s ok" onclick="chg('${id}',${i},1)">＋</button></span></div>`}).join(''):'<p class="mut">No items. Add some in Stock.</p>')+`<button class="ok big" onclick="runM('${id}')">Done</button>`)}
 function chg(id,i,d){const s=get(id).s,it=S.menu[i];let l=s.items.find(a=>a.n===it.n);
@@ -170,11 +179,11 @@ function endM(id){const x=get(id);cur=null;E={id,g:game(x),sn:snack(x)};
  openM(`<h2>End session · ${esc(x.s.player)}</h2><div class="mut">${esc(x.name)} · ${fT(elap(x))} played</div><div class="li"><span>Game</span><b>${m(E.g)}</b></div><div class="li"><span>Snacks &amp; drinks</span><b>${m(E.sn)}</b></div><h3>Discount (₹)</h3><input id="dc" type="number" min="0" value="0" oninput="upd()"><div class="li"><span>Total to collect</span><span class="tot" id="et">${m(E.g+E.sn)}</span></div><div class="btns"><button class="ok" onclick="fin('cash')">💵 Cash</button><button class="ok" onclick="fin('online')">📱 Online</button></div><button class="warnb big" onclick="fin('later')">⏳ Pay later (add to tab)</button><button class="big" onclick="runM('${id}')">Back</button>`)}
 const dsc=()=>Math.min(Math.max(0,+$('dc').value||0),E.g+E.sn);
 function upd(){$('et').textContent=m(E.g+E.sn-dsc())}
-function fin(mode){const x=get(E.id),s=x.s,d=dsc(),now=Date.now();
+function fin(mode){stopAlarm();const x=get(E.id),s=x.s,d=dsc(),now=Date.now();
  S.hist.push({id:now,t:now,station:x.name,player:s.player,contact:s.contact,players:s.players,mins:Math.round(elap(x)/6e4),game:E.g,snack:E.sn,disc:d,total:E.g+E.sn-d,pay:mode,paid:mode!=='later',paidT:mode!=='later'?now:0});
  x.s=null;save();closeM();render()}
 function cancelM(id){openM(`<h2>Cancel session?</h2><p class="mut">No charge will be recorded and any snacks go back to stock.</p><div class="btns"><button onclick="runM('${id}')">Keep session</button><button class="d" onclick="cancelGo('${id}')">Cancel it</button></div>`)}
-function cancelGo(id){const x=get(id);x.s.items.forEach(i=>{const it=S.menu.find(a=>a.n===i.n);if(it&&it.s!=null)it.s+=i.q});x.s=null;save();closeM();render()}
+function cancelGo(id){stopAlarm();const x=get(id);x.s.items.forEach(i=>{const it=S.menu.find(a=>a.n===i.n);if(it&&it.s!=null)it.s+=i.q});x.s=null;save();closeM();render()}
 function pay(id,mode){const h=S.hist.find(a=>a.id===id);h.pay=mode;h.paid=true;h.paidT=Date.now();h.later=true;save();render()}
 function viewHist(){const out=S.hist.filter(h=>!h.paid).reverse(),all=S.hist.slice().reverse().slice(0,80);
  $('app').innerHTML=`<h3 style="margin-top:0">Outstanding · ${m(sum(out,h=>h.total))}</h3><div class="card" style="cursor:default;min-height:0">`+(out.length?out.map(h=>`<div class="li"><span><b>${esc(h.player)}</b> <span class="mut">📞 ${esc(h.contact)}<br>${esc(h.station)} · ${new Date(h.t).toLocaleDateString([],{day:'numeric',month:'short'})} ${hm(h.t)}</span></span><span style="text-align:right"><b>${m(h.total)}</b><br><button class="s ok" onclick="pay(${h.id},'cash')">Cash</button> <button class="s ok" onclick="pay(${h.id},'online')">Online</button></span></div>`).join(''):'<div class="mut">No pending payments.</div>')+`</div><h3>Recent sessions</h3><div class="card" style="cursor:default;min-height:0">`+(all.length?all.map(h=>`<div class="li"><span>${esc(h.station)} · ${esc(h.player)} <span class="mut">· 👥${h.players}${h.contact?' · 📞 '+esc(h.contact):''}<br>${new Date(h.t).toLocaleDateString([],{day:'numeric',month:'short'})} ${hm(h.t)} · ${h.mins} min · Game ${m(h.game)} + Snacks ${m(h.snack)}${h.disc?' − '+m(h.disc):''}</span></span><span style="text-align:right"><b>${m(h.total)}</b><br><span class="badge">${h.paid?h.pay.toUpperCase():'PAY LATER'}</span></span></div>`).join(''):'<div class="mut">No sessions yet.</div>')+`</div>${ROLE==='owner'?'<p><button class="s d" onclick="clrM()">Clear all history</button></p>':''}`}
