@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>REGEN Gaming Cafe Manager</title>
+<meta name="claude:search" content="Gaming cafe management software for REGEN Gaming Cafe. Live station timers for PS5, PS4 and PC with countdowns, planned durations, extend time, snack tabs, discounts, cash, online or pay-later billing, stock tracking and daily sales dashboard. Black and red theme. Similar to GameKhata style gaming zone billing apps.">
+<style>
+:root{--bg:#000;--card:#111113;--line:#2b2b30;--tx:#f2f2f2;--mut:#9a9aa3;--ac:#e8141c;--ac2:#ff4d54;--ok:#22d27a;--warn:#ffb020;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:76px}
+header{padding:10px 16px;display:flex;flex-direction:column;align-items:center;border-bottom:2px solid var(--ac);margin-bottom:12px}
+header img{height:72px;max-width:100%;object-fit:contain}
+.sub{color:var(--mut);font-size:12px}header{position:relative}#lk{position:absolute;right:10px;top:10px;padding:6px 10px;font-size:12px}
+.sub i{color:var(--ok);font-style:normal}
+main{max-width:960px;margin:0 auto;padding:0 12px 20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--ac);border-radius:10px;padding:8px 4px;text-align:center}
+.stat span{display:block;color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+.stat b{font-size:15px}
+.banner{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--warn);color:var(--warn);border-radius:12px;padding:10px 12px;margin-bottom:10px;cursor:pointer}
+.banner b{font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+h3{margin:14px 0 6px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+h2{margin:0 0 2px;font-size:19px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;cursor:pointer;min-height:118px}
+.card.live{border-color:var(--ok);box-shadow:0 0 10px #22d27a33}
+.card.over{border-color:var(--ac);box-shadow:0 0 12px #e8141c99;animation:p 1s infinite alternate}
+@keyframes p{to{box-shadow:0 0 2px #e8141c55}}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--line);color:var(--mut)}
+.live .badge{background:var(--ok);color:#00140a}
+.over .badge{background:var(--ac);color:#fff}
+.mut{color:var(--mut);font-size:12px}
+.timer{font:700 24px ui-monospace,Menlo,monospace;margin:6px 0 0;color:var(--ok)}
+.over .timer{color:var(--ac2)}
+.timer.big{font-size:40px;text-align:center}
+.cost{color:#fff;font-weight:700}
+button{font:inherit;border:0;border-radius:10px;padding:10px 12px;background:var(--line);color:var(--tx);cursor:pointer}
+button.ok{background:var(--ac);color:#fff;font-weight:700}
+button.d{background:#3a0a0d;color:#ff8a90}
+button.warnb{background:var(--warn);color:#201400;font-weight:700}
+button.s{padding:5px 9px;font-size:13px}
+button.big{width:100%;margin-top:8px;padding:13px}
+.btns{display:flex;gap:6px;margin-top:8px}.btns button{flex:1}
+input,select{font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+input:focus{outline:0;border-color:var(--ac)}
+.f{display:flex;gap:6px;margin:8px 0}
+.li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);gap:8px}
+.chips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.c3{grid-template-columns:repeat(3,1fr)}
+.chips button{background:var(--bg);border:1px solid var(--line)}
+.chips button.sel{background:var(--ac);border-color:var(--ac);font-weight:700}
+.est{font-size:12px;color:var(--ok);border:1px solid var(--line);border-radius:10px;padding:8px;margin:10px 0 0}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;text-align:center}
+.tot{font-size:26px;font-weight:800;color:#fff}
+.err{color:var(--ac2);font-size:13px;min-height:16px;margin:6px 0 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:11px 2px;font-size:12px}
+nav button.on{color:var(--ac2);font-weight:700}
+#modal{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;justify-content:center;z-index:9}
+#modal.show{display:flex}
+#box{background:var(--card);border-radius:18px 18px 0 0;width:100%;max-width:520px;max-height:90vh;overflow:auto;padding:16px;border-top:2px solid var(--ac)}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--ac);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:20;display:none}
+.low{color:var(--ac2)}.bar{height:6px;background:var(--ac);border-radius:4px;margin-top:5px;min-width:2px}.selm{border-left:3px solid var(--ac);padding-left:8px;background:#e8141c14}nav button{font-size:11px}
+</style>
+</head>
+<body>
+<header><img alt="REGEN Gaming Cafe" src="data:image/webp;base64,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"><div class="sub" id="date"></div><button id="lk" onclick="lock()" style="display:none">🔒 Lock</button></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="toast"></div>
+<div id="modal" onclick="if(event.target===this)closeM()"><div id="box"></div></div>
+<script>window.fbp=new Promise(function(r){window.fbRes=r})</script>
+<script type="module">
+// ===== FIREBASE SETUP: replace the 3 YOUR_... values (Firebase console > Project settings > Your apps) =====
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "regen-gaming-cafe.firebaseapp.com",
+  projectId: "regen-gaming-cafe",
+  storageBucket: "regen-gaming-cafe.appspot.com",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+try {
+  if (firebaseConfig.apiKey.indexOf("YOUR_") === 0) throw new Error("Firebase config not filled in yet");
+  const fdb = getFirestore(initializeApp(firebaseConfig));
+  window.fbRes({
+    collection: c => ({ onSnapshot: (next, err) => onSnapshot(collection(fdb, c), next, err) }),
+    doc: p => ({ set: o => setDoc(doc(fdb, p), o), delete: () => deleteDoc(doc(fdb, p)) })
+  });
+} catch (e) { console.warn(e); window.fbRes(null); }
+</script>
+<script>
+const K='regen_cafe_v3',$=id=>document.getElementById(id);
+function def(){const st=[];for(let i=1;i<=6;i++)st.push({id:'pc'+i,name:'PC '+i,type:'PC',rate:60,s:null});for(let i=1;i<=5;i++)st.push({id:'ps'+i,name:'PS5 '+i,type:'PS5',rate:100,s:null});
+return{st,menu:[['Cold Drink',30],['Energy Drink',110],['Chips',20],['Noodles',60],['Coffee',40]].map(([n,p])=>({n,p,s:50})),hist:[]}}
+function mig(){try{const o=JSON.parse(localStorage.getItem('regen_cafe_v2'));if(!o)return null;const d=def();
+d.st=o.st.map(x=>({id:x.id,name:x.name,type:x.type,rate:x.rate,s:x.s?{start:x.s.start,player:x.s.player||'Walk-in',contact:x.s.contact||'',players:x.s.players||1,plan:0,items:x.s.items||[]}:null}));
+d.menu=o.menu.map(i=>({n:i.n,p:i.p,s:50}));
+d.hist=o.sales.map(s=>({id:s.t,t:s.t,station:s.station,player:s.player||'Walk-in',contact:s.contact||'',players:s.players||1,mins:s.mins,game:s.tc,snack:s.ic,disc:0,total:s.total,pay:'cash',paid:true}));return d}catch(e){return null}}
+function load(){try{const r=localStorage.getItem(K);if(r)return JSON.parse(r)}catch(e){}return mig()||def()}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}sync()}
+let S=load(),tab='home',cur=null,T={},E={},DB=null,SH={},ready=false,pendR=false,SYN='● This device only',ROLE=(()=>{try{return sessionStorage.getItem('regen_role')}catch(e){return null}})(),DBW=true,offline=false,fails=0;S.menu.forEach((x,i)=>{if(!x.id)x.id='m'+i+Date.now().toString(36)});save();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const m=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const dk=t=>new Date(t).toDateString(),td=()=>dk(Date.now());
+const sum=(a,f)=>a.reduce((t,h)=>t+f(h),0);
+const get=id=>S.st.find(x=>x.id===id);
+const elap=x=>Date.now()-x.s.start,rem=x=>x.s.plan*6e4-elap(x);
+const game=x=>{const mn=elap(x)/6e4;return Math.round(x.rate*x.s.players*(x.s.plan?Math.max(x.s.plan,mn):mn)/60)};
+const snack=x=>x.s.items.reduce((a,i)=>a+i.p*i.q,0);
+const fT=ms=>{const t=Math.floor(Math.abs(ms)/1000),h=Math.floor(t/3600),mi=String(Math.floor(t%3600/60)).padStart(2,'0'),s=String(t%60).padStart(2,'0');return h?`${h}:${mi}:${s}`:`${mi}:${s}`};
+const tm=x=>x.s.plan?(rem(x)>=0?fT(rem(x)):'+'+fT(rem(x))):fT(elap(x));
+const lb=x=>x.s.plan?(rem(x)>=0?'REMAINING':'OVERTIME'):'ELAPSED';
+const hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+function setTab(t){tab=t;render()}
+function openM(h){$('box').innerHTML=h;$('modal').classList.add('show')}
+function closeM(){cur=null;$('modal').classList.remove('show');if(pendR){pendR=false;render()}}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',5000)}
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();a.close()},700)}catch(e){}}
+function render(){
+ if(!ROLE){lockView();return}
+ $('lk').style.display='block';
+ $('date').innerHTML=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})+' · <i>'+SYN+'</i> · '+(ROLE==='owner'?'Owner':'Staff');
+ if(ROLE!=='owner'&&tab!=='home'&&tab!=='hist')tab='home';$('nav').innerHTML=[['home','🏠 Home'],['hist','🧾 History'],['rev','📈 Revenue'],['stock','📦 Stock'],['set','⚙️ Setup']].filter(t=>ROLE==='owner'||t[0]==='home'||t[0]==='hist').map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="setTab('${k}')">${l}</button>`).join('');
+ ({home:viewHome,hist:viewHist,rev:viewRev,stock:viewStock,set:viewSet})[tab]();
+}
+function card(x){
+ if(!x.s)return`<div class="card" onclick="startM('${x.id}')"><div class="row"><b>${esc(x.name)}</b><span class="badge">FREE</span></div><div class="mut">${esc(x.type)} · ${m(x.rate)}/person/hr</div><div class="mut" style="margin-top:22px">Tap to start session</div></div>`;
+ const s=x.s;
+ return`<div class="card live${s.plan&&rem(x)<0?' over':''}" id="k_${x.id}" onclick="runM('${x.id}')"><div class="row"><b>${esc(x.name)}</b><span class="badge">LIVE</span></div><div class="mut">${esc(x.type)}</div><div style="margin-top:6px"><b>${esc(s.player)}</b> <span class="mut">${s.players}P</span></div><div class="timer" id="t_${x.id}">${tm(x)}</div><div class="mut" id="l_${x.id}">${lb(x)}</div><div class="cost" id="b_${x.id}">${m(game(x)+snack(x))}</div></div>`}
+function viewHome(){
+ const hs=S.hist.filter(h=>dk(h.t)===td()),pd=S.hist.filter(h=>h.paid&&dk(h.paidT||h.t)===td()),act=S.st.filter(x=>x.s).length;
+ const cash=sum(pd.filter(h=>h.pay==='cash'),h=>h.total),onl=sum(pd.filter(h=>h.pay==='online'),h=>h.total),out=S.hist.filter(h=>!h.paid);
+ const T4=[['Active',act],['Games',hs.length+act],['Game',m(sum(hs,h=>h.game))],['Snack',m(sum(hs,h=>h.snack))],['Cash',m(cash)],['Online',m(onl)],['Discount',m(sum(hs,h=>h.disc))],['Collected',m(cash+onl)]];
+ $('app').innerHTML=`<div class="stats">`+T4.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')+`</div>`+(out.length?`<div class="banner" onclick="setTab('hist')"><span>⏳ OUTSTANDING (PAY LATER)<br><b>${m(sum(out,h=>h.total))} · ${out.length} tab${out.length>1?'s':''}</b></span><span>›</span></div>`:'')+`<h3 style="margin-top:4px">Stations · ${S.st.length-act} free</h3><div class="grid">${S.st.map(card).join('')}</div>`}
+function tick(){
+ S.st.forEach(x=>{if(!x.s)return;const s=x.s;
+  if(s.plan&&rem(x)<0&&!s.al){s.al=1;save();beep();toast('⏰ '+x.name+' time is up — '+s.player);if(tab==='home'&&!cur)render()}
+  const t=$('t_'+x.id);if(!t)return;t.textContent=tm(x);$('l_'+x.id).textContent=lb(x);$('b_'+x.id).textContent=m(game(x)+snack(x));$('k_'+x.id).classList.toggle('over',!!s.plan&&rem(x)<0)});
+ if(cur)liveM()}
+setInterval(tick,1000);
+const DUR=[[30,'30 min'],[60,'1 hour'],[90,'1.5 hours'],[120,'2 hours'],[-1,'Custom'],[0,'Open']];
+function startM(id){const x=get(id);T={id,pl:1,d:60};
+ openM(`<h2>Start Session</h2><div class="mut">${esc(x.name)} · ${esc(x.type)}</div><div class="est" id="est"></div><h3>Number of players</h3><div class="chips">${[1,2,3,4,5,6].map(n=>`<button class="cp${n===1?' sel':''}" data-n="${n}" onclick="setPl(${n})">${n}</button>`).join('')}</div><h3>Planned duration (can extend later)</h3><div class="chips c3">${DUR.map(([v,l])=>`<button class="cd${v===60?' sel':''}" data-d="${v}" onclick="setD(${v})">${l}</button>`).join('')}</div><input id="cm" type="number" min="1" placeholder="Custom minutes" style="display:none;margin-top:8px"><h3>Old player? Search name or mobile</h3><input id="fp" placeholder="Search old players" oninput="findP()"><div id="fr"></div><h3>Player / group name *</h3><input id="pn" placeholder="e.g. Rahul &amp; friends"><h3>Mobile number *</h3><input id="pt" type="tel" inputmode="tel" maxlength="15" placeholder="e.g. 98765 43210"><div class="err" id="er"></div><button class="ok big" onclick="startGo()">▶ Start Timer</button><button class="big" onclick="closeM()">Cancel</button>`);est();findP()}
+function est(){const x=get(T.id),r=x.rate,p=T.pl;$('est').textContent=`30 min: ${m(r*p/2)} · 1 hr: ${m(r*p)} · ${p} player${p>1?'s':''}, ${m(r)}/person/hr`}
+function setPl(n){T.pl=n;document.querySelectorAll('.cp').forEach(b=>b.classList.toggle('sel',+b.dataset.n===n));est()}
+function setD(v){T.d=v;document.querySelectorAll('.cd').forEach(b=>b.classList.toggle('sel',+b.dataset.d===v));$('cm').style.display=v===-1?'block':'none'}
+function startGo(){const n=$('pn').value.trim(),c=$('pt').value.trim(),plan=T.d===-1?Math.floor(+$('cm').value):T.d;
+ if(!n)return $('er').textContent='Enter player / group name';
+ if(c.replace(/\D/g,'').length<7)return $('er').textContent='Enter a valid mobile number';
+ if(!(plan>=0)||(T.d===-1&&plan<1))return $('er').textContent='Enter custom minutes';
+ get(T.id).s={start:Date.now(),player:n,contact:c,players:T.pl,plan,items:[]};save();closeM();render()}
+function runM(id){const x=get(id),s=x.s;cur=id;
+ openM(`<h2>${esc(s.player)}</h2><div class="mut">${esc(x.name)} · ${s.players} player${s.players>1?'s':''} · 📞 ${esc(s.contact)} · Started ${hm(s.start)}</div><div class="panel"><div class="mut" id="ml"></div><div class="timer big" id="mt"></div><div class="mut">${s.plan?s.plan+' min pack':'Open session'} · ${m(x.rate)}/person/hr</div><div class="mut" style="margin-top:8px">TOTAL BILL SO FAR</div><div class="tot" id="mb"></div><div class="mut" id="mg"></div></div>`
+ +(s.plan?`<h3>Extend time</h3><div class="chips c3"><button onclick="ext('${id}',30)">+30 min</button><button onclick="ext('${id}',60)">+1 hour</button><button onclick="ext('${id}',90)">+1.5 hours</button></div><div class="f"><input id="xm" type="number" min="1" placeholder="Custom minutes"><button onclick="ext('${id}',Math.floor(+$('xm').value))">Add</button></div>`:'')
+ +`<h3>Snacks &amp; drinks tab</h3>`+(s.items.length?s.items.map(i=>`<div class="li"><span>${esc(i.n)} ×${i.q}</span><b>${m(i.p*i.q)}</b></div>`).join(''):'<div class="mut">Nothing added yet</div>')
+ +`<button class="warnb big" onclick="itemsM('${id}')">🍟 Add Snack / Drink</button><button class="ok big" onclick="endM('${id}')">✔ End Session</button><div class="btns"><button class="d" onclick="cancelM('${id}')">✕ Cancel (no charge)</button><button onclick="closeM()">Close</button></div>`);liveM()}
+function liveM(){const x=get(cur);if(!x||!x.s||!$('mt'))return;$('ml').textContent=lb(x);$('mt').textContent=tm(x);$('mb').textContent=m(game(x)+snack(x));$('mg').textContent=`Game ${m(game(x))} · Snacks ${m(snack(x))}`}
+function ext(id,n){if(!(n>0))return;const s=get(id).s;s.plan+=n;s.al=0;save();runM(id)}
+function itemsM(id){const s=get(id).s;cur=null;
+ openM(`<h2>Add to tab</h2>`+(S.menu.length?S.menu.map((it,i)=>{const q=(s.items.find(a=>a.n===it.n)||{}).q||0;return`<div class="li"><span>${esc(it.n)} <span class="mut">${m(it.p)}${it.s!=null?' · '+it.s+' left':''}</span></span><span><button class="s" onclick="chg('${id}',${i},-1)">−</button> <b>${q}</b> <button class="s ok" onclick="chg('${id}',${i},1)">＋</button></span></div>`}).join(''):'<p class="mut">No items. Add some in Stock.</p>')+`<button class="ok big" onclick="runM('${id}')">Done</button>`)}
+function chg(id,i,d){const s=get(id).s,it=S.menu[i];let l=s.items.find(a=>a.n===it.n);
+ if(d>0&&it.s!=null&&it.s<=0){toast('Out of stock');return}
+ if(!l){if(d<0)return;l={n:it.n,p:it.p,q:0};s.items.push(l)}
+ l.q+=d;if(it.s!=null)it.s-=d;if(l.q<=0)s.items=s.items.filter(a=>a!==l);save();itemsM(id)}
+function endM(id){const x=get(id);cur=null;E={id,g:game(x),sn:snack(x)};
+ openM(`<h2>End session · ${esc(x.s.player)}</h2><div class="mut">${esc(x.name)} · ${fT(elap(x))} played</div><div class="li"><span>Game</span><b>${m(E.g)}</b></div><div class="li"><span>Snacks &amp; drinks</span><b>${m(E.sn)}</b></div><h3>Discount (₹)</h3><input id="dc" type="number" min="0" value="0" oninput="upd()"><div class="li"><span>Total to collect</span><span class="tot" id="et">${m(E.g+E.sn)}</span></div><div class="btns"><button class="ok" onclick="fin('cash')">💵 Cash</button><button class="ok" onclick="fin('online')">📱 Online</button></div><button class="warnb big" onclick="fin('later')">⏳ Pay later (add to tab)</button><button class="big" onclick="runM('${id}')">Back</button>`)}
+const dsc=()=>Math.min(Math.max(0,+$('dc').value||0),E.g+E.sn);
+function upd(){$('et').textContent=m(E.g+E.sn-dsc())}
+function fin(mode){const x=get(E.id),s=x.s,d=dsc(),now=Date.now();
+ S.hist.push({id:now,t:now,station:x.name,player:s.player,contact:s.contact,players:s.players,mins:Math.round(elap(x)/6e4),game:E.g,snack:E.sn,disc:d,total:E.g+E.sn-d,pay:mode,paid:mode!=='later',paidT:mode!=='later'?now:0});
+ x.s=null;save();closeM();render()}
+function cancelM(id){openM(`<h2>Cancel session?</h2><p class="mut">No charge will be recorded and any snacks go back to stock.</p><div class="btns"><button onclick="runM('${id}')">Keep session</button><button class="d" onclick="cancelGo('${id}')">Cancel it</button></div>`)}
+function cancelGo(id){const x=get(id);x.s.items.forEach(i=>{const it=S.menu.find(a=>a.n===i.n);if(it&&it.s!=null)it.s+=i.q});x.s=null;save();closeM();render()}
+function pay(id,mode){const h=S.hist.find(a=>a.id===id);h.pay=mode;h.paid=true;h.paidT=Date.now();h.later=true;save();render()}
+function viewHist(){const out=S.hist.filter(h=>!h.paid).reverse(),all=S.hist.slice().reverse().slice(0,80);
+ $('app').innerHTML=`<h3 style="margin-top:0">Outstanding · ${m(sum(out,h=>h.total))}</h3><div class="card" style="cursor:default;min-height:0">`+(out.length?out.map(h=>`<div class="li"><span><b>${esc(h.player)}</b> <span class="mut">📞 ${esc(h.contact)}<br>${esc(h.station)} · ${new Date(h.t).toLocaleDateString([],{day:'numeric',month:'short'})} ${hm(h.t)}</span></span><span style="text-align:right"><b>${m(h.total)}</b><br><button class="s ok" onclick="pay(${h.id},'cash')">Cash</button> <button class="s ok" onclick="pay(${h.id},'online')">Online</button></span></div>`).join(''):'<div class="mut">No pending payments.</div>')+`</div><h3>Recent sessions</h3><div class="card" style="cursor:default;min-height:0">`+(all.length?all.map(h=>`<div class="li"><span>${esc(h.station)} · ${esc(h.player)} <span class="mut">· 👥${h.players}${h.contact?' · 📞 '+esc(h.contact):''}<br>${new Date(h.t).toLocaleDateString([],{day:'numeric',month:'short'})} ${hm(h.t)} · ${h.mins} min · Game ${m(h.game)} + Snacks ${m(h.snack)}${h.disc?' − '+m(h.disc):''}</span></span><span style="text-align:right"><b>${m(h.total)}</b><br><span class="badge">${h.paid?h.pay.toUpperCase():'PAY LATER'}</span></span></div>`).join(''):'<div class="mut">No sessions yet.</div>')+`</div>${ROLE==='owner'?'<p><button class="s d" onclick="clrM()">Clear all history</button></p>':''}`}
+function clrM(){openM(`<h2>Delete all history?</h2><p class="mut">This cannot be undone.</p><div class="btns"><button onclick="closeM()">Cancel</button><button class="d" onclick="S.hist=[];save();closeM();render()">Delete</button></div>`)}
+function viewStock(){$('app').innerHTML=`<h3 style="margin-top:0">Snacks &amp; drinks stock</h3><div class="card" style="cursor:default;min-height:0">`+S.menu.map((x,i)=>`<div class="li"><span>${esc(x.n)}<br><span class="mut ${x.s<=5?'low':''}">${x.s<=5?'Low stock':'In stock'}</span></span><span style="display:flex;gap:6px;align-items:center"><input type="number" min="0" value="${x.p}" style="width:76px" onchange="S.menu[${i}].p=+this.value||0;save()" title="Price"><input type="number" min="0" value="${x.s}" style="width:70px" onchange="S.menu[${i}].s=Math.max(0,+this.value||0);save();render()" title="Stock"><button class="d s" onclick="S.menu.splice(${i},1);save();render()">✕</button></span></div>`).join('')+`<div class="mut" style="margin-top:6px">Left box: price ₹ · Right box: stock qty</div><div class="f"><input id="mn" placeholder="Item name"><input id="mp" type="number" placeholder="₹" style="width:70px"><input id="ms" type="number" placeholder="Qty" style="width:70px"></div><button class="ok s" onclick="addMenu()">Add item</button></div>`}
+let PL=[],RM=null;
+function pastPlayers(){const M={};S.hist.forEach(h=>{const k=(h.contact||h.player).replace(/\s/g,'').toLowerCase();const p=M[k]||(M[k]={player:h.player,contact:h.contact,players:h.players,n:0,last:0});p.n++;if(h.t>=p.last){p.last=h.t;p.player=h.player;p.players=h.players;if(h.contact)p.contact=h.contact}});return Object.values(M).sort((a,b)=>b.last-a.last)}
+function findP(){const q=($('fp').value||'').toLowerCase().replace(/\s/g,'');let a=pastPlayers();if(q)a=a.filter(p=>(p.player+p.contact).toLowerCase().replace(/\s/g,'').includes(q));PL=a.slice(0,q?6:4);
+ $('fr').innerHTML=PL.length?PL.map((p,i)=>`<div class="li" style="cursor:pointer" onclick="pickP(${i})"><span><b>${esc(p.player)}</b> <span class="mut">${p.players}P${p.contact?' · 📞 '+esc(p.contact):''}<br>Played ${p.n}× · last ${new Date(p.last).toLocaleDateString([],{day:'numeric',month:'short'})}</span></span><button class="s ok">Select</button></div>`).join(''):'<div class="mut">'+(q?'No old player found — enter details below':'No old players yet')+'</div>'}
+function pickP(i){const p=PL[i];$('pn').value=p.player;$('pt').value=p.contact||'';setPl(Math.min(6,Math.max(1,p.players||1)));$('fp').value='';findP();$('er').textContent=''}
+function viewRev(){
+ const mk=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+ const M={};S.hist.forEach(h=>{const k=mk(h.t);(M[k]=M[k]||[]).push(h)});
+ const now=mk(Date.now());M[now]=M[now]||[];
+ const keys=Object.keys(M).sort().reverse();if(!RM||!M[RM])RM=now;
+ const mx=Math.max(1,...keys.map(k=>sum(M[k],h=>h.total)));
+ const nm=k=>new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ const hs=M[RM],tot=sum(hs,h=>h.total),pend=sum(hs.filter(h=>!h.paid),h=>h.total),D={};
+ hs.forEach(h=>{const d=new Date(h.t).getDate();D[d]=(D[d]||0)+h.total});
+ const dd=Object.keys(D).map(Number).sort((a,b)=>b-a),dm=Math.max(1,...Object.values(D)),best=dd.length?dd.reduce((a,b)=>D[b]>D[a]?b:a):0;
+ const T8=[['Sessions',hs.length],['Game',m(sum(hs,h=>h.game))],['Snacks',m(sum(hs,h=>h.snack))],['Discount',m(sum(hs,h=>h.disc))],['Pending',m(pend)],['Avg/session',m(hs.length?tot/hs.length:0)],['Best day',best?best+' · '+m(D[best]):'-'],['Collected',m(tot-pend)]];
+ $('app').innerHTML=`<h3 style="margin-top:0">${nm(RM)}</h3><div class="panel" style="margin:0 0 8px"><div class="mut">TOTAL REVENUE</div><div class="tot">${m(tot)}</div></div><div class="stats">`+T8.map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')+`</div><h3>All months (tap to view)</h3><div class="card" style="cursor:default;min-height:0">`+keys.map(k=>{const t=sum(M[k],h=>h.total);return`<div class="li ${k===RM?'selm':''}" style="cursor:pointer" onclick="RM='${k}';render()"><span style="flex:1">${nm(k)} <span class="mut">· ${M[k].length} sessions</span><div class="bar" style="width:${Math.round(t/mx*100)}%"></div></span><b>${m(t)}</b></div>`}).join('')+`</div><h3>Daily revenue · ${nm(RM)}</h3><div class="card" style="cursor:default;min-height:0">`+(dd.length?dd.map(d=>`<div class="li"><span style="flex:1">${d} ${new Date(+RM.slice(0,4),+RM.slice(5)-1,d).toLocaleDateString(undefined,{month:'short',weekday:'short'})}<div class="bar" style="width:${Math.round(D[d]/dm*100)}%"></div></span><b>${m(D[d])}</b></div>`).join(''):'<div class="mut">No sessions this month.</div>')+`</div><p class="mut">Revenue = game + snacks − discounts, counted on the day the session started (includes pay-later tabs).</p>`}
+function addMenu(){const n=$('mn').value.trim();if(!n)return;S.menu.push({id:'m'+Date.now().toString(36),n,p:+$('mp').value||0,s:Math.max(0,+$('ms').value||0)});save();render()}
+function viewSet(){$('app').innerHTML=`<h3 style="margin-top:0">Stations &amp; rate per person / hour</h3><div class="card" style="cursor:default;min-height:0">`+S.st.map((x,i)=>`<div class="li"><span>${esc(x.name)} <span class="mut">${esc(x.type)}</span></span><span style="display:flex;gap:6px;align-items:center"><input type="number" step="5" min="0" value="${x.rate}" style="width:80px" onchange="S.st[${i}].rate=+this.value||0;save()"><button class="d s" onclick="delSt(${i})">✕</button></span></div>`).join('')+`<div class="f"><input id="ns" placeholder="New station name"><select id="nt" style="width:110px"><option>PC</option><option>PS5</option><option>PS4</option><option>Console</option><option>VR</option><option>Steering</option><option>Snooker</option></select><input id="nr" type="number" placeholder="₹/hr" style="width:80px"></div><button class="ok s" onclick="addSt()">Add station</button><div class="mut" style="margin-top:8px">Bill = rate × players × time. Planned packs are charged for the full planned time, overtime is added by the minute.</div></div><h3>Backup &amp; restore</h3><div class="card" style="cursor:default;min-height:0"><div class="mut">Download a backup file of all stations, stock and sales. Keep it safe on Google Drive or WhatsApp.</div><div class="btns"><button class="ok" onclick="backup()">⬇ Download backup</button><button onclick="$('rf').click()">⬆ Upload backup file</button></div><input type="file" id="rf" accept=".json,application/json" style="display:none" onchange="restore(this.files[0]);this.value=''"></div><h3>Passwords</h3><div class="card" style="cursor:default;min-height:0"><div class="mut">Owner sees everything. Staff can run stations, add snacks and see History only (no Revenue, Stock, Setup or backups).</div><h3>New owner password</h3><input id="ow" type="password" autocomplete="new-password"><button class="ok s" style="margin-top:6px" onclick="chPw('o')">Change owner password</button><h3>Staff password ${S.auth&&S.auth.s?'(set)':'(not set)'}</h3><input id="sw" type="password" autocomplete="new-password"><div class="btns"><button class="ok" onclick="chPw('s')">Save staff password</button><button class="d" onclick="chPw('x')">Remove staff</button></div></div>`}
+function addSt(){const n=$('ns').value.trim();if(!n)return;S.st.push({id:'s'+Date.now(),name:n,type:$('nt').value,rate:+$('nr').value||0,s:null});save();render()}
+function delSt(i){if(S.st[i].s)return toast('Station is in use');S.st.splice(i,1);save();render()}
+const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
+const cj=o=>JSON.stringify(canon(o));
+const norm=s=>({st:s.st.map(({o,...x})=>x),menu:s.menu.map(({o,...x})=>x),hist:s.hist,auth:s.auth||null});
+function docs(){const d={};S.st.forEach((x,i)=>d['stations/'+x.id]={...x,o:i});S.menu.forEach((x,i)=>d['menu/'+x.id]={...x,o:i});S.hist.forEach(h=>d['hist/'+h.id]=h);if(S.auth)d['settings/auth']={...S.auth};return d}
+function sync(){if(!DB||!ready)return;const d=docs();
+ for(const p in d){const j=cj(d[p]);if(SH[p]!==j){SH[p]=j;DB.doc(p).set(JSON.parse(JSON.stringify(d[p]))).catch(e=>toast('Sync failed: '+((e&&e.code)||'error')))}}
+ for(const p in SH)if(!(p in d)){delete SH[p];DB.doc(p).delete().catch(()=>{})}}
+function ui(){if($('modal').classList.contains('show'))pendR=true;else render()}
+const R={st:null,menu:null,hist:null,set:null};
+function onSnap(){const a=R.st,b=R.menu,c=R.hist,d0=R.set;if(!a||!b||!c||!d0)return;
+ if(!ready){if(a.metadata.fromCache)return;
+  if(a.empty){ready=true;SH={};SYN='● Synced';sync();ui();return}}
+ const first=!ready,st=a.docs.map(d=>d.data()).sort((x,y)=>(x.o||0)-(y.o||0)),menu=b.docs.map(d=>d.data()).sort((x,y)=>(x.o||0)-(y.o||0)),hist=c.docs.map(d=>d.data()).sort((x,y)=>x.t-y.t);
+ SH={};a.docs.forEach(d=>SH['stations/'+d.id]=cj(d.data()));b.docs.forEach(d=>SH['menu/'+d.id]=cj(d.data()));c.docs.forEach(d=>SH['hist/'+d.id]=cj(d.data()));const au=(d0.docs.find(d=>d.id==='auth')||{data:()=>null}).data();if(au)SH['settings/auth']=cj(au);
+ const same=cj(norm(S))===cj(norm({st,menu,hist,auth:au||S.auth}));ready=true;SYN='● Synced';
+ if(!same){if(au)S.auth=au;S.st=st;S.menu=menu;S.hist=hist;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+ if(!same||first)ui();sync()}
+(async()=>{try{DB=await Promise.race([window.fbp,new Promise(r=>setTimeout(()=>r(null),8000))])}catch(e){DB=null}
+ DBW=false;if(!DB){render();return}
+ SYN='● Connecting…';render();setTimeout(()=>{if(!ready&&!offline){offline=true;render()}},8000);
+ const err=()=>{SYN='● Offline (this device only)';ready=false;offline=true;ui()};
+ [['stations','st'],['menu','menu'],['hist','hist'],['settings','set']].forEach(([c,k])=>DB.collection(c).onSnapshot(s=>{R[k]=s;onSnap()},err))})();
+async function hp(pw,salt){try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:100000,hash:'SHA-256'},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let v=5381;for(const c of salt+pw)v=((v*33)^c.charCodeAt(0))>>>0;return'f'+v}}
+function setRole(r){ROLE=r;try{sessionStorage.setItem('regen_role',r)}catch(e){}render()}
+function lock(){ROLE=null;try{sessionStorage.removeItem('regen_role')}catch(e){}closeM();render()}
+function lockView(){$('lk').style.display='none';$('nav').innerHTML='';$('date').textContent='';
+ if(DBW||(DB&&!ready&&!S.auth&&!offline)){$('app').innerHTML='<div class="panel" style="margin-top:40px"><div class="mut">Connecting…</div></div>';return}
+ if(!S.auth){$('app').innerHTML=`<div class="panel" style="margin-top:24px;text-align:left"><h2>Set owner password</h2><div class="mut">Create the owner password for REGEN Gaming Cafe. You can add a separate staff password later in Setup.</div><h3>Password</h3><input id="p1" type="password" autocomplete="new-password"><h3>Confirm password</h3><input id="p2" type="password" autocomplete="new-password"><div class="err" id="le"></div><button class="ok big" onclick="mkOwner()">Create &amp; open</button><div class="mut" style="margin-top:16px;text-align:center">Already have a backup file?</div><button class="big" onclick="$('rf2').click()">⬆ Upload backup file to recover data</button><input type="file" id="rf2" accept=".json,application/json" style="display:none" onchange="restore(this.files[0]);this.value=''"></div>`;return}
+ $('app').innerHTML=`<div class="panel" style="margin-top:24px;text-align:left"><h2>🔒 Login</h2><div class="mut">Enter your password to open REGEN Gaming Cafe.</div><input id="pw" type="password" autocomplete="current-password" style="margin-top:12px" onkeydown="if(event.key==='Enter')unlock()"><div class="err" id="le"></div><button class="ok big" onclick="unlock()">Unlock</button></div>`}
+async function mkOwner(){const a=$('p1').value,b=$('p2').value;if(a.length<4)return $('le').textContent='Use at least 4 characters';if(a!==b)return $('le').textContent='Passwords do not match';
+ const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);S.auth={salt,o:await hp(a,salt),s:''};save();setRole('owner')}
+async function unlock(){const pw=$('pw').value;if(!pw)return;const x=await hp(pw,S.auth.salt);
+ if(x===S.auth.o)return setRole('owner');if(S.auth.s&&x===S.auth.s)return setRole('staff');
+ fails++;$('le').textContent='Wrong password';await new Promise(r=>setTimeout(r,Math.min(fails*1000,8000)));const e=$('pw');if(e)e.value=''}
+async function chPw(k){const a=S.auth;if(!a)return;
+ if(k==='x'){S.auth={...a,s:''};save();toast('Staff password removed');render();return}
+ const v=$(k==='o'?'ow':'sw').value;if(v.length<4)return toast('Use at least 4 characters');
+ const x=await hp(v,a.salt);if((k==='o'&&x===a.s)||(k==='s'&&x===a.o))return toast('Owner and staff passwords must differ');
+ S.auth={...a,[k]:x};save();toast(k==='o'?'Owner password changed':'Staff password saved');render()}
+let RB=null;
+async function backup(){const data=JSON.stringify({app:'regen',v:3,at:Date.now(),st:S.st,menu:S.menu,hist:S.hist,auth:S.auth||null});const fn='regen-cafe-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ try{const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:fn,data});toast('Backup saved');return}}catch(e){}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded');return}catch(e){}
+ openM(`<h2>Copy your backup</h2><p class="mut">Download is unavailable here. Copy this text and save it in a note or send it to yourself. Restore needs a .json file, so paste it into a file named backup.json.</p><textarea id="bk" readonly style="width:100%;height:150px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px">${esc(data)}</textarea><button class="ok big" onclick="$('bk').select();try{document.execCommand('copy');toast('Copied')}catch(e){}">Copy</button><button class="big" onclick="closeM()">Close</button>`)}
+async function restore(f){if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.st)||!Array.isArray(o.menu)||!Array.isArray(o.hist))throw 0;RB=o;
+ openM(`<h2>Restore this backup?</h2><p class="mut">Backup from ${o.at?new Date(o.at).toLocaleString():'unknown date'}: ${o.st.length} stations, ${o.menu.length} items, ${o.hist.length} sessions${o.auth?' and passwords':''}. This replaces ALL current data on every synced device.</p><div class="btns"><button onclick="closeM()">Cancel</button><button class="d" onclick="doRestore()">Replace data</button></div>`)}catch(e){toast('Not a valid backup file')}}
+function doRestore(){const n=Date.now().toString(36);S.st=RB.st.map((x,i)=>({...x,id:x.id||'s'+i+n}));S.menu=RB.menu.map((x,i)=>({...x,id:x.id||'m'+i+n}));S.hist=RB.hist.map((x,i)=>({...x,id:x.id||x.t||Date.now()+i}));if(RB.auth)S.auth=RB.auth;save();closeM();render();toast('Backup restored')}
+render();
+</script>
+</body>
+</html>
